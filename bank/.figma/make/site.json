@@ -1,0 +1,10 @@
+{
+  "description": "A mobile banking app that helps customers manage accounts, monitor balances, and access everyday financial services through a clear, intuitive interface.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
