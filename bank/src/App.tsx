@@ -135,7 +135,7 @@ function AuthScreen({
               <div className="mt-16 flex justify-center">
                 <div className="flex h-[145px] w-[145px] items-center justify-center rounded-full border-[3px] border-[#ef83ad]">
                   <div className="flex h-[132px] w-[132px] items-center justify-center rounded-full bg-[#ef83ad] text-[34px] text-black">
-                    {name.trim().charAt(0).toUpperCase() || 'Г'}
+                    {name.trim().charAt(0).toUpperCase() || ''}
                   </div>
                 </div>
               </div>
@@ -144,7 +144,7 @@ function AuthScreen({
                 <div className="text-[26px] font-semibold">
                   {name.trim()
                     ? name.trim().toUpperCase()
-                    : 'ГЭРЭЛМАА'}
+                    : ''}
                 </div>
 
                 <div className="mt-1 text-[16px] text-white/55">
