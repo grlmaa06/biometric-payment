@@ -22,8 +22,7 @@ function AuthScreen({
   onLogin: (user: PublicUser) => void
 }) {
   const [mode, setMode] = useState<AuthMode>('login')
-
-  const [name, setName] = useState('Gerelmaa')
+  const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 

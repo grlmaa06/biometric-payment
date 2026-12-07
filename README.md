@@ -1,61 +1,314 @@
-# ICSI440 — TDB Face Pay (HCI project: ML & face recognition)
+# TDB Face Pay
 
-A TDB-style mobile bank app with **Face Pay**: the customer sets up pay-by-face
-in the bank app, then pays at a store's **POS terminal** by looking at the
-camera and entering a 4-digit PIN. The terminal flow follows the Korean
-face-pay terminals in convenience stores (e.g. Toss FacePay at CU, GS25 and
-7-Eleven): the cashier rings up the order, and the customer-facing screen
-offers "pay with face", runs the camera check, and confirms.
+TDB Face Pay нь нүүр танилт, liveness detection болон PIN баталгаажуулалт ашиглан POS терминал дээр төлбөр хийх боломжтой биометрийн төлбөрийн системийн prototype юм.
 
+## Үндсэн боломжууд
+
+- Хэрэглэгч бүртгүүлэх, нэвтрэх
+- Банкны апп интерфейс
+- Face Pay идэвхжүүлэх
+- Нүүрийг олон байрлалаас бүртгэх
+- Liveness detection
+- Face recognition
+- 4 оронтой PIN баталгаажуулалт
+- POS terminal
+- Face Pay төлбөр
+- Үлдэгдэл шалгах
+- Гүйлгээний түүх
+- Admin хэсэг
+- MongoDB cloud database
+
+## Системийн бүтэц
+
+```text
+User
+ ↓
+React + Vite Frontend
+ ↓
+Flask REST API
+ ↓
+Face Recognition / Liveness
+ ↓
+MongoDB Atlas
 ```
-bank/                React + Vite + Tailwind web app  (Bank app ⇄ POS terminal switch at the top)
-biometric-payment/   Flask API + MongoDB + ONNX face models (detection, recognition, liveness)
+
+## Ашигласан технологи
+
+### Frontend
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+
+### Backend
+
+- Python
+- Flask
+- Flask-CORS
+- PyMongo
+
+### AI / Face Recognition
+
+- ONNX Runtime
+- SCRFD face detector
+- AdaFace
+- Head Pose estimation
+- Face quality estimation
+- MiniFASNet liveness detection
+
+### Database
+
+- MongoDB
+- MongoDB Atlas
+
+## Face Pay бүртгэлийн үйл явц
+
+```text
+Хэрэглэгч нэвтрэх
+↓
+Face Pay тохируулах
+↓
+Камераар нүүрээ уншуулах
+↓
+Урагш харах
+↓
+Зүүн / баруун харах
+↓
+Дээш / доош харах
+↓
+Нүдээ анивчих
+↓
+Liveness шалгалт
+↓
+Face embedding үүсгэх
+↓
+4 оронтой PIN үүсгэх
+↓
+Face Pay идэвхжих
 ```
 
-## Quick start
+## Face Pay төлбөр
+
+```text
+POS terminal
+↓
+Бараа сонгох
+↓
+Нүүрээр төлөх
+↓
+Камер нүүр уншина
+↓
+Liveness detection
+↓
+Face recognition
+↓
+Хэрэглэгч танигдана
+↓
+PIN оруулна
+↓
+Үлдэгдэл шалгана
+↓
+Төлбөр баталгаажна
+↓
+Transaction MongoDB-д хадгалагдана
+```
+
+## Project structure
+
+```text
+ICSI440/
+├── bank/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── face/
+│   │   ├── pos/
+│   │   └── screens/
+│   └── package.json
+│
+├── biometric-payment/
+│   ├── app.py
+│   ├── db.py
+│   ├── face_engine.py
+│   ├── liveness.py
+│   ├── security.py
+│   ├── requirements.txt
+│   └── templates/
+│
+└── README.md
+```
+
+## Local ажиллуулах
+
+### 1. Backend
 
 ```bash
-# 1) backend
 cd biometric-payment
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-docker compose up -d            # MongoDB (or set MONGODB_URI in .env for Atlas)
-python download_models.py       # one-time model download
-PORT=5002 python app.py         # http://127.0.0.1:5002
 
-# 2) web app (new terminal)
-cd bank
-pnpm install                    # or npm install
-pnpm fetch-models               # optional: offline copy of the MediaPipe face model
-FACE_API_URL=http://127.0.0.1:5002 npm run dev  # https://localhost:8443
+python -m venv .venv
+source .venv/bin/activate
+
+pip install -r requirements.txt
+python download_models.py
+python app.py
 ```
 
-For Atlas, create a local `biometric-payment/.env` with your existing `MONGODB_URI` and `MONGODB_DB` values. Use the same Flask port in `FACE_API_URL`.
+Backend:
 
-## Using it from a phone or another laptop (same Wi-Fi)
+```text
+http://127.0.0.1:5000
+```
 
-The dev server runs on HTTPS, because browsers only allow the camera on secure pages.
+Health check:
 
-1. Start both servers on one computer as above. `npm run dev` prints a line like
-   `Network: https://192.168.1.23:8443/`.
-2. On the other device, open that `https://…:8443` address. It must be on the same Wi-Fi.
-3. The certificate is self-signed, so the browser shows a warning once. Chrome: **Advanced → Proceed**. Safari/iPhone: **Show Details → visit this website**.
-4. If macOS asks whether `node` may accept incoming connections, click **Allow**.
+```text
+http://127.0.0.1:5000/api/health
+```
 
-Only the website needs to be reachable. Flask stays on `127.0.0.1` and is
-reached through the website's `/api` proxy. To turn HTTPS off: `HTTPS=0 npm run dev`.
+### 2. Environment variables
 
-## Demo script
+`biometric-payment/.env`
 
-1. **Банк апп** → tap **Face Pay тохируулах** (also under Үйлчилгээ → Face Pay).
-2. Read the guidelines. *Үргэлжлүүлэх* stays disabled until you scroll to the end and tick the consent box.
-3. Scan your face: look straight → left → right → up → down → blink. The ring fills automatically when the pose is right.
-4. Create a 4-digit PIN and confirm it. Weak PINs such as 1234 or 0000 are rejected.
-5. Switch to **POS терминал** at the top. On the cashier panel, add items → *Терминал руу төлбөр илгээх*.
-6. On the terminal, tap **Нүүрээр төлөх** → follow the random challenge → "E\*\*\*\*\*\*n, та мөн үү?" → enter the PIN on the scrambled keypad → approved.
-7. Switch back to the bank app. The Face Pay purchase shows in Сүүлийн гүйлгээ, and the eye button reveals the new balance.
+```env
+MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@cluster.mongodb.net/
+MONGODB_DB=biometric_payment
 
-The **ML дэлгэрэнгүй** panel next to the terminal shows each model's scores
-(P(real), head pose, eye state, quality, similarity vs. threshold, latency). Use it to explain the system in the presentation.
+HOST=0.0.0.0
+PORT=5000
 
-See [`biometric-payment/README.md`](biometric-payment/README.md) for the models, thresholds, API and evaluation.
+RECOGNIZER=adaface_ir50
+
+MATCH_THRESHOLD=0.45
+MATCH_MARGIN=0.08
+LIVENESS_THRESHOLD=0.70
+PIN_LENGTH=4
+```
+
+`.env` файлыг GitHub руу push хийхгүй.
+
+## Frontend ажиллуулах
+
+```bash
+cd bank
+
+npm install
+npm run dev
+```
+
+Frontend:
+
+```text
+http://localhost:8443
+```
+
+## API
+
+Үндсэн API endpoint-ууд:
+
+```text
+GET    /api/health
+
+POST   /api/auth/register
+POST   /api/auth/login
+
+GET    /api/users
+POST   /api/users
+GET    /api/users/<name>
+
+POST   /api/liveness/challenge
+
+POST   /api/enroll/faces
+POST   /api/enroll/pin
+
+POST   /api/pay/identify
+POST   /api/pay/confirm
+POST   /api/pay/cancel
+
+GET    /api/transactions
+```
+
+## Database collections
+
+MongoDB collections:
+
+```text
+users
+transactions
+challenges
+enrollments
+payment_sessions
+```
+
+Нүүрний raw зураг database-д хадгалахгүй.
+
+Face Pay-д шаардлагатай numerical embedding болон template мэдээлэл хадгална.
+
+PIN болон login password нь plaintext хэлбэрээр хадгалагдахгүй.
+
+## Security
+
+Систем дараах хамгаалалтыг ашиглана:
+
+1. Face recognition
+2. Liveness detection
+3. PIN authentication
+4. Password hashing
+5. Duplicate face detection
+6. PIN retry limitation
+7. Single-use payment sessions
+
+## Demo
+
+Demo хийх үндсэн дараалал:
+
+```text
+Register / Login
+↓
+Bank App
+↓
+Face Pay тохируулах
+↓
+Нүүрээ бүртгүүлэх
+↓
+PIN тохируулах
+↓
+POS terminal
+↓
+Бараа сонгох
+↓
+Нүүрээр төлөх
+↓
+PIN баталгаажуулах
+↓
+Payment successful
+↓
+Balance / transaction шалгах
+```
+
+## Deployment
+
+### Frontend
+
+Vercel
+
+```text
+Live Demo: https://facepay-snowy.vercel.app/
+```
+
+### Backend
+
+CloudFlare
+
+```text
+https://half-review-record-illustrations.trycloudflare.com
+```
+
+### Database
+
+MongoDB Atlas
+
+## Project
+
+ICSI440  
+Human Computer Interaction Project  
+TDB Face Pay — Biometric Payment Prototype
