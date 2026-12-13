@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://minutes-asset-agent-rna.trycloudflare.com/api/:path*"
+      "destination": "https://tile-readily-shoe-cassette.trycloudflare.com/api/:path*"
     },
     {
       "source": "/:path*",
